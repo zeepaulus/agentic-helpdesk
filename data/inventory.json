@@ -1,0 +1,62 @@
+[
+  {
+    "sku": "JKT-ALP-M-OLV",
+    "product_name": "Áo khoác Alpine Pro",
+    "category": "Áo khoác chống nước",
+    "size": "M",
+    "color": "Xanh rêu",
+    "stock": 4,
+    "price_vnd": 2450000,
+    "warehouse": "TP.HCM"
+  },
+  {
+    "sku": "JKT-ALP-L-OLV",
+    "product_name": "Áo khoác Alpine Pro",
+    "category": "Áo khoác chống nước",
+    "size": "L",
+    "color": "Xanh rêu",
+    "stock": 7,
+    "price_vnd": 2450000,
+    "warehouse": "TP.HCM"
+  },
+  {
+    "sku": "JKT-ALP-L-BLK",
+    "product_name": "Áo khoác Alpine Pro",
+    "category": "Áo khoác chống nước",
+    "size": "L",
+    "color": "Đen",
+    "stock": 0,
+    "price_vnd": 2450000,
+    "warehouse": "Hà Nội"
+  },
+  {
+    "sku": "BAG-TRK35-BLK",
+    "product_name": "Balo TrekLite 35L",
+    "category": "Balo trekking",
+    "size": "35L",
+    "color": "Đen",
+    "stock": 12,
+    "price_vnd": 1890000,
+    "warehouse": "TP.HCM"
+  },
+  {
+    "sku": "BAG-TRK35-NVY",
+    "product_name": "Balo TrekLite 35L",
+    "category": "Balo trekking",
+    "size": "35L",
+    "color": "Xanh navy",
+    "stock": 3,
+    "price_vnd": 1890000,
+    "warehouse": "Hà Nội"
+  },
+  {
+    "sku": "TNT-SUM2-ORG",
+    "product_name": "Lều Summit 2P",
+    "category": "Lều cắm trại",
+    "size": "2 người",
+    "color": "Cam",
+    "stock": 5,
+    "price_vnd": 3200000,
+    "warehouse": "Hà Nội"
+  }
+]

@@ -1,0 +1,51 @@
+================================================================================
+NOVAGEAR OUTDOOR — HELPDESK AI AGENT (LAB BUỔI 1)
+Thời gian chạy : 2026-12-13 14:22:45
+Chế độ model   : OFFLINE MOCK (giả lập không cần API key)
+Cấu hình       : budget=6, max_repeat=3
+================================================================================
+
+--- [1/3] Case 1 — Tra đơn hàng + Tra tồn kho (Multi-step Agent Loop + Pydantic Retry) ---
+Khách hỏi : Chào shop, kiểm tra giúp mình đơn hàng NG-1001 (SĐT 0901234567) đang ở đâu rồi? Mình cũng muốn xem áo khoác Alpine Pro size L màu Xanh rêu còn hàng không để tính đổi size.
+Intent    : {"intent":"order_tracking","order_id":"NG-1001","phone":"0901234567","product_query":"Áo khoác Alpine Pro","reason":"Khách hỏi trạng thái đơn hàng kèm kiểm tra tồn kho đổi size."}
+Trạng thái: stop_reason=completed | steps_used=3/6
+Trace:
+  [Intent attempt 1] INVALID JSON/SCHEMA -> 2 lỗi, gửi retry...
+  [Intent attempt 2] VALID -> {"intent":"order_tracking","order_id":"NG-1001","phone":"0901234567","product_query":"Áo khoác Alpine Pro","reason":"Khách hỏi trạng thái đơn hàng kèm kiểm tra tồn kho đổi size."}
+  [Step 1/6] MODEL -> lookup_order({"order_id": "NG-1001", "phone": "0901234567"})
+  [Step 1/6] TOOL RESULT -> {"found": true, "count": 1, "orders": [{"order_id": "NG-1001", "customer_name": "Nguyễn Minh Quân", "phone": "0901234567", "status": "in_transit", "status_vi": "Đang vận chuyển (đã rời kho phân loại TP.HCM)", "carrier": "GHN Express", "tracking_code": "GHN8841209", "estimated_delivery": "2026-12-15", "total_vnd": 2450000, "items": [{"sku": "JKT-ALP-M-OLV", "product_name": "Áo khoác Alpine Pro", "size": "M", "color": "Xanh rêu", "quantity": 1}]}]}
+  [Step 2/6] MODEL -> check_inventory({"product_name": "Áo khoác Alpine Pro", "size": "L", "color": "Xanh rêu"})
+  [Step 2/6] TOOL RESULT -> {"found": true, "count": 1, "items": [{"sku": "JKT-ALP-L-OLV", "product_name": "Áo khoác Alpine Pro", "size": "L", "color": "Xanh rêu", "in_stock": true, "stock": 7, "price_vnd": 2450000, "warehouse": "TP.HCM"}]}
+  [Step 3/6] FINAL ANSWER -> dừng (completed).
+Trả lời cuối:
+Chào bạn, NovaGear Outdoor xin gửi thông tin tra cứu:
+- Đơn hàng **NG-1001** (Nguyễn Minh Quân): Đang vận chuyển (đã rời kho phân loại TP.HCM). Đơn vị vận chuyển: GHN Express (mã vận đơn: GHN8841209), dự kiến giao: 2026-12-15.
+- Sản phẩm **Áo khoác Alpine Pro** (Size L, màu Xanh rêu): còn 7 sản phẩm tại kho TP.HCM, giá 2,450,000 VND.
+
+--- [2/3] Case 2 — Tra tồn kho sản phẩm ---
+Khách hỏi : Shop ơi balo TrekLite 35L màu Đen hiện còn hàng không, giá bao nhiêu?
+Intent    : {"intent":"inventory_check","order_id":null,"phone":null,"product_query":"Balo TrekLite 35L","reason":"Khách hỏi tình trạng tồn kho và giá sản phẩm."}
+Trạng thái: stop_reason=completed | steps_used=2/6
+Trace:
+  [Intent attempt 1] VALID -> {"intent":"inventory_check","order_id":null,"phone":null,"product_query":"Balo TrekLite 35L","reason":"Khách hỏi tình trạng tồn kho và giá sản phẩm."}
+  [Step 1/6] MODEL -> check_inventory({"product_name": "Balo TrekLite 35L", "size": null, "color": "Đen"})
+  [Step 1/6] TOOL RESULT -> {"found": true, "count": 1, "items": [{"sku": "BAG-TRK35-BLK", "product_name": "Balo TrekLite 35L", "size": "35L", "color": "Đen", "in_stock": true, "stock": 12, "price_vnd": 1890000, "warehouse": "TP.HCM"}]}
+  [Step 2/6] FINAL ANSWER -> dừng (completed).
+Trả lời cuối:
+Chào bạn, NovaGear Outdoor xin gửi thông tin tra cứu:
+- Sản phẩm **Balo TrekLite 35L** (Size 35L, màu Đen): còn 12 sản phẩm tại kho TP.HCM, giá 1,890,000 VND.
+
+--- [3/3] Case 3 — Không tìm thấy đơn hàng (Kích hoạt Bộ phát hiện lặp s1_04 & chuyển nhân viên) ---
+Khách hỏi : Đơn hàng NG-9999 của mình sao mãi chưa thấy giao vậy? SĐT mình là 0988777666.
+Intent    : {"intent":"order_tracking","order_id":"NG-9999","phone":"0988777666","product_query":null,"reason":"Khách hỏi trạng thái đơn hàng."}
+Trạng thái: stop_reason=loop_detected | steps_used=3/6
+Trace:
+  [Intent attempt 1] VALID -> {"intent":"order_tracking","order_id":"NG-9999","phone":"0988777666","product_query":null,"reason":"Khách hỏi trạng thái đơn hàng."}
+  [Step 1/6] MODEL -> lookup_order({"order_id": "NG-9999", "phone": "0988777666"})
+  [Step 1/6] TOOL RESULT -> {"found": false, "query": {"order_id": "NG-9999", "phone": "0988777666"}, "error": "order_not_found", "hint": "Không tìm thấy đơn hàng khớp mã đơn hoặc SĐT trong hệ thống. Không cần gọi lại cùng tham số; hãy báo khách kiểm tra lại mã đơn hoặc chuyển nhân viên hỗ trợ."}
+  [Step 2/6] MODEL -> lookup_order({"order_id": "NG-9999", "phone": "0988777666"})
+  [Step 2/6] TOOL RESULT -> {"found": false, "query": {"order_id": "NG-9999", "phone": "0988777666"}, "error": "order_not_found", "hint": "Không tìm thấy đơn hàng khớp mã đơn hoặc SĐT trong hệ thống. Không cần gọi lại cùng tham số; hãy báo khách kiểm tra lại mã đơn hoặc chuyển nhân viên hỗ trợ."}
+  [Step 3/6] MODEL -> lookup_order({"order_id": "NG-9999", "phone": "0988777666"})
+  [Step 3/6] STOP (loop_detected) -> Phát hiện lặp hành động: lookup_order({"order_id": "NG-9999", "phone": "0988777666"}) đã bị gọi 3 lần (ngưỡng dừng: 3).
+Trả lời cuối:
+Xin lỗi bạn, hệ thống đã thử tra cứu nhưng không tìm thấy thông tin phù hợp và đã dừng sớm để tránh lặp vô hạn. Yêu cầu của bạn đang được chuyển cho nhân viên hỗ trợ NovaGear Outdoor kiểm tra trực tiếp.
