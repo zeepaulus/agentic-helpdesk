@@ -1,77 +1,94 @@
-# NovaGear Outdoor — Helpdesk AI Agent (Lab Buổi 1)
+# Vietjet Air — Helpdesk AI Agent (Lab Buổi 1)
 
 **Agentic Engineering · Buổi 1: Nền tảng LLM và Agent**
 
-## 1. Doanh nghiệp hư cấu: NovaGear Outdoor
+> **Lưu ý dữ liệu:** Toàn bộ lịch bay, giá vé, mã đặt chỗ (PNR), họ tên hành khách và số điện thoại trong repository này đều là **dữ liệu giả lập** phục vụ học tập. Mã đơn đặt vé (PNR) có định dạng `VJ` + 4 ký tự chữ/số (ví dụ: `VJ8A2K`).
 
-**NovaGear Outdoor** là cửa hàng thương mại điện tử chuyên cung cấp trang bị dã ngoại, trekking và áo khoác ngoài trời (áo khoác chống nước, balo leo núi, giày trekking, lều cắm trại).
+---
 
-Ý tưởng quy trình Helpdesk AI Agent tham khảo kiến trúc thực tế từ **Sierra** (case study *Fanatics* — tra đơn hàng, đổi size, giải thích chính sách, chuyển nhân viên khi đơn gặp sự cố) và **Gorgias AI Agent 3.0** (phân tách rõ *Intent → Tool/Action → Knowledge → Human Handoff*).
+## 1. Giới thiệu bài toán nghiệp vụ: Vietjet Air Helpdesk
+
+- **Tên hệ thống:** Vietjet Air Helpdesk AI Agent (Mô phỏng)
+- **Lĩnh vực:** Hỗ trợ hành khách hàng không tự tra cứu lịch bay, đặt vé mới, kiểm tra mã đặt chỗ PNR, đổi chuyến bay và giải đáp quy định hành lý/thủ tục.
+- **Định dạng mã đơn đặt vé (`order_id` / PNR):** `VJ[A-Z0-9]{4}` (6 ký tự, ví dụ: `VJ8A2K`, `VJ5M9P`).
+
+---
 
 ## 2. Năm loại yêu cầu khách hàng hay gửi
 
 | # | Mã ý định (`intent`) | Mô tả yêu cầu khách hàng | Ví dụ câu hỏi |
 |---|---|---|---|
-| 1 | `order_tracking` | Tra cứu trạng thái đơn hàng, mã vận đơn và ngày giao dự kiến theo mã đơn hoặc SĐT | *"Kiểm tra giúp mình đơn NG-1001 đang ở đâu rồi?"* |
-| 2 | `inventory_check` | Kiểm tra tình trạng tồn kho theo tên sản phẩm, size, màu sắc và giá bán | *"Balo TrekLite 35L màu Đen còn hàng không shop?"* |
-| 3 | `return_exchange` | Yêu cầu đổi size/màu, đổi hàng lỗi kỹ thuật hoặc hoàn tiền | *"Áo khoác Alpine Pro size M hơi chật, mình muốn đổi sang size L."* |
-| 4 | `policy_inquiry` | Hỏi về chính sách bảo hành chống nước, phí vận chuyển, thời hạn đổi trả | *"Shop bảo hành đường ép seam áo khoác trong bao lâu?"* |
-| 5 | `complaint_ticket` | Khiếu nại giao hàng chậm, thiếu phụ kiện, hàng hư hại cần nhân viên xử lý | *"Đơn giao thiếu cọc lều, mở phiếu hỗ trợ giúp mình ngay."* |
+| 1 | `flight_search` | Tìm chuyến bay, tra giờ khởi hành, giá vé và số ghế trống theo chặng/ngày/hạng vé | *"Tìm giúp mình chuyến bay TP.HCM đi Đà Nẵng ngày 2026-12-19."* |
+| 2 | `book_ticket` | Đặt vé máy bay mới trên chuyến còn chỗ và cấp mã đặt chỗ PNR | *"Đặt giúp mình vé TP.HCM đi Đà Nẵng ngày 2026-12-19 hạng Eco cho Phạm Gia Huy, SĐT 0909112233."* |
+| 3 | `booking_lookup` | Tra cứu thông tin đơn đặt vé, trạng thái check-in theo mã PNR hoặc SĐT | *"Kiểm tra giúp mình mã đặt chỗ VJ8A2K, SĐT 0901234567."* |
+| 4 | `change_ticket` | Đổi vé / đổi chuyến bay cho mã PNR hiện có, tính phí đổi và chênh lệch giá vé | *"Đổi mã đặt chỗ VJ8A2K sang chuyến TP.HCM đi Hà Nội ngày 2026-12-19 hạng Eco."* |
+| 5 | `policy_inquiry` | Hỏi chính sách hành lý xách tay/ký gửi, phí đổi/hoàn vé, thủ tục check-in | *"Hạng Deluxe có được miễn phí đổi chuyến và kèm 20kg hành lý không?"* |
 
-*(Ngoài 5 nhóm trên, schema còn có nhãn `out_of_scope` cho các yêu cầu ngoài phạm vi chăm sóc khách hàng.)*
+*(Ngoài 5 loại trên, hệ thống hỗ trợ nhãn `out_of_scope` cho các câu hỏi nằm ngoài phạm vi hỗ trợ của Vietjet Air.)*
 
-## 3. Các thành phần đã xây dựng ở Lab 1
+---
 
-- **Tính năng 1 — Phân loại ý định có cấu trúc (`src/schemas.py`)**: Schema Pydantic `IntentClassification` trích xuất `intent`, `order_id`, `phone`, `product_query`, `reason`; kèm cơ chế `validate + retry` gửi ngược lỗi schema cho model sửa.
-- **Tính năng 2 — Hai Tool đọc trên dữ liệu giả JSON (`src/tools.py`)**:
-  - `lookup_order(order_id, phone)` đọc từ `data/orders.json`.
-  - `check_inventory(product_name, size, color)` đọc từ `data/inventory.json`.
-  - Observation trả về dạng JSON gọn, rõ kiểu dữ liệu, kèm gợi ý (`hint`) khi không tìm thấy dữ liệu.
-- **Vòng lặp Agent + Ngân sách bước + Bộ phát hiện lặp (`src/agent.py`)**:
-  - Xây dựng dựa trên `s1_03` (vòng lặp `for step in range(1, budget + 1)`) và `s1_04` (phát hiện trùng `(tool, args)` hoặc trùng `observation` liên tiếp để dừng sớm và chuyển cho nhân viên thật).
-  - Kiểm tra danh sách Tool cho phép (*allowlist*) và validate tham số trước khi thực thi để chặn ảo giác tool.
-
-## 4. Cài đặt và chạy thử
-
-### Cài đặt phụ thuộc
-```bash
-pip install -r requirements.txt
-```
-
-### Chạy mặc định (Offline Mock Model — không cần API key)
-```bash
-python run_buoi1.py
-```
-Kết quả trace đầy đủ của 3 câu hỏi mẫu sẽ được in ra màn hình và lưu vào `runs/buoi1.txt`.
-
-### Chạy với Model thật (Local Qwen27B / OpenAI-compatible API)
-1. Sao chép `.env.example` thành `.env` và điền thông tin server local Qwen27B của bạn:
-   ```env
-   LLM_BASE_URL=http://localhost:8000/v1
-   LLM_API_KEY=your-local-api-key
-   LLM_MODEL=Qwen27B
-   ```
-2. Chạy kèm cờ `--real`:
-   ```bash
-   python run_buoi1.py --real --budget 6
-   ```
-
-## 5. Cấu trúc thư mục
+## 3. Cấu trúc dự án & Kiến trúc
 
 ```text
 .
-├── README.md
-├── .env.example
-├── requirements.txt
-├── run_buoi1.py
 ├── data/
-│   ├── orders.json
-│   └── inventory.json
+│   ├── flights.json         # Dữ liệu chuyến bay & ghế trống giả lập
+│   └── bookings.json        # Dữ liệu đơn đặt vé (PNR) giả lập
 ├── src/
-│   ├── schemas.py      # Pydantic schema IntentClassification & bộ phân loại có retry
-│   ├── tools.py        # 2 Tool đọc dữ liệu giả JSON + schema OpenAI function calling
-│   ├── llm_client.py   # Client thống nhất cho Mock LLM và Local Qwen27B / OpenRouter
-│   └── agent.py        # Agent loop, step budget, loop detector & tool allowlist
-└── runs/
-    └── buoi1.txt       # Output chạy 3 câu hỏi mẫu
+│   ├── __init__.py
+│   ├── schemas.py           # Pydantic IntentClassification (intent, order_id, phone) + retry
+│   ├── tools.py             # 4 Tool JSON có allowlist (TOOLS) & structured error/hint
+│   ├── llm_client.py        # Wrapper cho Mock LLM (offline) và FIT-AI/OpenRouter/OpenAI (--real)
+│   └── agent.py             # Agent loop với step budget (s1_03) & loop detector (s1_04)
+├── runs/
+│   └── buoi1.txt            # Trace kết quả chạy 3 câu hỏi mẫu
+├── main.py                  # Entrypoint chuẩn (tương đương run_buoi1.py)
+├── run_buoi1.py             # Script CLI chạy 3 kịch bản mẫu hoặc câu hỏi tuỳ chỉnh
+├── requirements.txt
+├── .env.example
+└── .gitignore
 ```
+
+### Luồng xử lý chính
+1. **Phân loại ý định (`classify_intent`):** Dùng Pydantic `IntentClassification` để trích xuất `intent`, `order_id` (mã PNR), `phone` (sử dụng `response_format={"type": "json_schema", ...}` khi gọi API thật kèm fallback tự động). Nếu JSON sai schema, gửi thông báo lỗi Pydantic để retry tối đa 2 lần.
+2. **Vòng lặp Agent (`run_helpdesk_agent`):**
+   - Kiểm tra tên tool qua allowlist `TOOLS` trước khi thực thi.
+   - Giới hạn số bước qua `budget` (mặc định `6`, dừng với `budget_exceeded`).
+   - Phát hiện lặp vô hạn qua `max_repeat` (mặc định `2`) trên cặp `(tool_name, sorted_args_json)` (dừng với `loop_detected` và chuyển tổng đài viên Vietjet Air `1900 1886`).
+
+---
+
+## 4. Hướng dẫn cài đặt & chạy
+
+### Cài đặt thư viện
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+### Chạy chế độ Offline (Mock LLM mặc định — không cần API key)
+```powershell
+python main.py
+# hoặc: python run_buoi1.py
+```
+Kết quả trace và câu trả lời được in ra terminal và lưu tại `runs/buoi1.txt`.
+
+### Chạy chế độ Real LLM (`--real` với FIT-AI HCMUS `Qwen-27B`)
+1. Sao chép `.env.example` thành `.env` và dán `FITAI_API_KEY` của bạn:
+   ```env
+   FITAI_API_KEY=sk-...
+   FITAI_BASE_URL=https://api-fit.hcmus.edu.vn/v1
+   VIETJET_MODEL=Qwen-27B
+   ```
+   *(Hỗ trợ cả `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, hoặc `LLM_API_KEY` / `LLM_BASE_URL` nếu dùng server khác.)*
+2. Chạy với cờ `--real`:
+   ```powershell
+   python main.py --real
+   ```
+3. Tuỳ chọn chạy câu hỏi bất kỳ hoặc lưu thay đổi đặt/đổi vé xuống file JSON:
+   ```powershell
+   python main.py --real --question "Tìm chuyến bay SGN đi DAD ngày 2026-12-19"
+   python main.py --real --persist
+   ```
