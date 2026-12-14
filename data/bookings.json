@@ -1,0 +1,47 @@
+[
+  {
+    "pnr": "VJ8A2K",
+    "passenger_name": "Nguyễn Minh Quân",
+    "phone": "0901234567",
+    "flight_id": "VJ120",
+    "origin": "SGN",
+    "destination": "HAN",
+    "date": "2026-12-18",
+    "departure_time": "07:00",
+    "fare_class": "Eco",
+    "status": "confirmed",
+    "status_vi": "Đã xác nhận (chưa làm thủ tục check-in)",
+    "baggage_kg": 7,
+    "total_vnd": 1450000
+  },
+  {
+    "pnr": "VJ5M9P",
+    "passenger_name": "Trần Thảo Vy",
+    "phone": "0912345678",
+    "flight_id": "VJ632",
+    "origin": "SGN",
+    "destination": "DAD",
+    "date": "2026-12-19",
+    "departure_time": "15:20",
+    "fare_class": "Deluxe",
+    "status": "confirmed",
+    "status_vi": "Đã xác nhận (gồm 20kg hành lý ký gửi, miễn phí đổi chuyến)",
+    "baggage_kg": 20,
+    "total_vnd": 1890000
+  },
+  {
+    "pnr": "VJ3C7Q",
+    "passenger_name": "Lê Hoàng Nam",
+    "phone": "0933445566",
+    "flight_id": "VJ512",
+    "origin": "HAN",
+    "destination": "DAD",
+    "date": "2026-12-20",
+    "departure_time": "14:15",
+    "fare_class": "Eco",
+    "status": "checked_in",
+    "status_vi": "Đã làm thủ tục check-in trực tuyến",
+    "baggage_kg": 7,
+    "total_vnd": 1290000
+  }
+]
