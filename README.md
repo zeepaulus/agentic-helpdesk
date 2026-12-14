@@ -1,4 +1,4 @@
-# Vietjet Air — Helpdesk AI Agent (Lab Buổi 1)
+# Vietjet Air - Helpdesk Agent (Lab Buổi 1)
 
 **Agentic Engineering · Buổi 1: Nền tảng LLM và Agent**
 
@@ -68,7 +68,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### Chạy chế độ Offline (Mock LLM mặc định — không cần API key)
+### Chạy chế độ Offline (Mock LLM mặc định, không cần API key)
 ```powershell
 python main.py
 # hoặc: python run_buoi1.py

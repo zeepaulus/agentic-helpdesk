@@ -14,17 +14,17 @@ from src.tools import reset_state, set_persist_mode
 
 SAMPLE_QUESTIONS: list[tuple[str, str]] = [
     (
-        "Case 1 — Tra cứu PNR + Tìm chuyến thay thế + Đổi vé (Multi-step Loop + Pydantic Retry)",
+        "Case 1: Tra cứu PNR + Tìm chuyến thay thế + Đổi vé (Multi-step Loop + Pydantic Retry)",
         "Chào Vietjet, kiểm tra giúp mình mã đặt chỗ VJ8A2K (SĐT 0901234567). "
         "Mình muốn đổi vé sang chuyến bay TP.HCM đi Hà Nội ngày 2026-12-19 hạng Eco.",
     ),
     (
-        "Case 2 — Tìm chuyến bay + Đặt vé mới (search_flights -> book_flight)",
+        "Case 2: Tìm chuyến bay + Đặt vé mới (search_flights -> book_flight)",
         "Mình muốn tìm chuyến bay TP.HCM đi Đà Nẵng ngày 2026-12-19 hạng Eco và đặt vé luôn cho "
         "hành khách Phạm Gia Huy, SĐT 0909112233.",
     ),
     (
-        "Case 3 — Mã đặt chỗ PNR không tồn tại (Kiểm chứng xử lý lỗi / Bộ phát hiện lặp s1_04)",
+        "Case 3: Mã đặt chỗ PNR không tồn tại (Kiểm chứng xử lý lỗi / Bộ phát hiện lặp s1_04)",
         "Kiểm tra giúp mình mã đặt chỗ VJ9999 sao chưa nhận được email vé điện tử? SĐT 0988777666.",
     ),
 ]
@@ -58,7 +58,7 @@ def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-    parser = argparse.ArgumentParser(description="Chạy Lab Buổi 1 — Vietjet Air Helpdesk AI Agent")
+    parser = argparse.ArgumentParser(description="Chạy Lab Buổi 1 - Vietjet Air Helpdesk Agent")
     parser.add_argument(
         "--real",
         action="store_true",

@@ -19,7 +19,7 @@ SYSTEM_PROMPT = (
     "hãy chủ động gọi search_flights để tìm chuyến phù hợp rồi gọi luôn book_flight hoặc change_flight để hoàn tất yêu cầu.\n"
     "3. Nếu tool trả về ok=false (không tìm thấy hoặc không đủ điều kiện), không gọi lặp lại cùng tham số; "
     "hãy thông báo rõ lý do cho khách và đề nghị chuyển tổng đài viên Vietjet Air (1900 1886).\n"
-    "4. Trả lời ngắn gọn, lịch sự bằng tiếng Việt dựa trên kết quả tool."
+    "4. Trả lời ngắn gọn, lịch sự bằng tiếng Việt dựa trên kết quả tool, không dùng emoji."
 )
 
 

@@ -382,7 +382,7 @@ def change_flight(pnr: str, new_flight_id: str) -> dict[str, Any]:
     }
 
 
-# Danh sách Tool cho phép thực thi (Harness Allowlist — tương thích cả TOOLS và TOOL_REGISTRY)
+# Danh sách Tool cho phép thực thi (Harness Allowlist - tương thích cả TOOLS và TOOL_REGISTRY)
 TOOLS: dict[str, Callable[..., dict[str, Any]]] = {
     "search_flights": search_flights,
     "book_flight": book_flight,
