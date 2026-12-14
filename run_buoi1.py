@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 from src.agent import AgentResult, run_helpdesk_agent
-from src.llm_client import MockLLMClient, OpenAICompatibleLLMClient
+from src.llm_client import OpenAICompatibleLLMClient
 from src.tools import reset_state, set_persist_mode
 
 SAMPLE_QUESTIONS: list[tuple[str, str]] = [
@@ -60,11 +60,6 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description="Chạy Lab Buổi 1 - Vietjet Air Helpdesk Agent")
     parser.add_argument(
-        "--real",
-        action="store_true",
-        help="Dùng model thật qua FIT-AI / OpenRouter / OpenAI API đọc từ .env.",
-    )
-    parser.add_argument(
         "--question",
         type=str,
         default=None,
@@ -93,7 +88,7 @@ def main() -> None:
     reset_state()
     set_persist_mode(args.persist)
 
-    llm_client = OpenAICompatibleLLMClient() if args.real else MockLLMClient()
+    llm_client = OpenAICompatibleLLMClient()
     cases: list[tuple[str, str]] = (
         [("Custom Question", args.question)] if args.question else SAMPLE_QUESTIONS
     )

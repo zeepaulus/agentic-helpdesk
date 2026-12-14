@@ -39,7 +39,7 @@
 │   ├── __init__.py
 │   ├── schemas.py           # Pydantic IntentClassification (intent, order_id, phone) + retry
 │   ├── tools.py             # 4 Tool JSON có allowlist (TOOLS) & structured error/hint
-│   ├── llm_client.py        # Wrapper cho Mock LLM (offline) và FIT-AI/OpenRouter/OpenAI (--real)
+│   ├── llm_client.py        # Client kết nối FIT-AI HCMUS / OpenRouter / OpenAI
 │   └── agent.py             # Agent loop với step budget (s1_03) & loop detector (s1_04)
 ├── runs/
 │   └── buoi1.txt            # Trace kết quả chạy 3 câu hỏi mẫu
@@ -68,27 +68,21 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### Chạy chế độ Offline (Mock LLM mặc định, không cần API key)
-```powershell
-python main.py
-# hoặc: python run_buoi1.py
-```
-Kết quả trace và câu trả lời được in ra terminal và lưu tại `runs/buoi1.txt`.
-
-### Chạy chế độ Real LLM (`--real` với FIT-AI HCMUS `Qwen-27B`)
-1. Sao chép `.env.example` thành `.env` và dán `FITAI_API_KEY` của bạn:
+### Cấu hình API key & chạy chương trình (mặc định đọc từ `.env`)
+1. Sao chép `.env.example` thành `.env` và điền `FITAI_API_KEY` của bạn:
    ```env
    FITAI_API_KEY=sk-...
    FITAI_BASE_URL=https://api-fit.hcmus.edu.vn/v1
    VIETJET_MODEL=Qwen-27B
    ```
    *(Hỗ trợ cả `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, hoặc `LLM_API_KEY` / `LLM_BASE_URL` nếu dùng server khác.)*
-2. Chạy với cờ `--real`:
+2. Chạy 3 câu hỏi mẫu (kết quả trace được in ra terminal và lưu tại `runs/buoi1.txt`):
    ```powershell
-   python main.py --real
+   python main.py
+   # hoặc: python run_buoi1.py
    ```
 3. Tuỳ chọn chạy câu hỏi bất kỳ hoặc lưu thay đổi đặt/đổi vé xuống file JSON:
    ```powershell
-   python main.py --real --question "Tìm chuyến bay SGN đi DAD ngày 2026-12-19"
-   python main.py --real --persist
+   python main.py --question "Tìm chuyến bay SGN đi DAD ngày 2026-12-19"
+   python main.py --persist
    ```

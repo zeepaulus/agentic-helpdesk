@@ -1,4 +1,4 @@
-"""Entrypoint tương thích với chuẩn `python main.py [--real]` của repo reference."""
+"""Entrypoint chuẩn để chạy Lab Buổi 1 (`python main.py`)."""
 
 from run_buoi1 import main
 
