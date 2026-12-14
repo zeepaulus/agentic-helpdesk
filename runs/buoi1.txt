@@ -1,51 +1,99 @@
-================================================================================
-NOVAGEAR OUTDOOR — HELPDESK AI AGENT (LAB BUỔI 1)
-Thời gian chạy : 2026-12-13 14:22:45
-Chế độ model   : OFFLINE MOCK (giả lập không cần API key)
-Cấu hình       : budget=6, max_repeat=3
-================================================================================
+Vietjet Air Helpdesk Agent - Lab Buổi 1 Execution Log
+Time: 2026-12-14 22:40:22 | Mode: REAL (Qwen-27B @ https://api-fit.hcmus.edu.vn/v1)
+Budget: 6 | Max Repeat: 2 | Persist JSON: False
 
---- [1/3] Case 1 — Tra đơn hàng + Tra tồn kho (Multi-step Agent Loop + Pydantic Retry) ---
-Khách hỏi : Chào shop, kiểm tra giúp mình đơn hàng NG-1001 (SĐT 0901234567) đang ở đâu rồi? Mình cũng muốn xem áo khoác Alpine Pro size L màu Xanh rêu còn hàng không để tính đổi size.
-Intent    : {"intent":"order_tracking","order_id":"NG-1001","phone":"0901234567","product_query":"Áo khoác Alpine Pro","reason":"Khách hỏi trạng thái đơn hàng kèm kiểm tra tồn kho đổi size."}
-Trạng thái: stop_reason=completed | steps_used=3/6
-Trace:
-  [Intent attempt 1] INVALID JSON/SCHEMA -> 2 lỗi, gửi retry...
-  [Intent attempt 2] VALID -> {"intent":"order_tracking","order_id":"NG-1001","phone":"0901234567","product_query":"Áo khoác Alpine Pro","reason":"Khách hỏi trạng thái đơn hàng kèm kiểm tra tồn kho đổi size."}
-  [Step 1/6] MODEL -> lookup_order({"order_id": "NG-1001", "phone": "0901234567"})
-  [Step 1/6] TOOL RESULT -> {"found": true, "count": 1, "orders": [{"order_id": "NG-1001", "customer_name": "Nguyễn Minh Quân", "phone": "0901234567", "status": "in_transit", "status_vi": "Đang vận chuyển (đã rời kho phân loại TP.HCM)", "carrier": "GHN Express", "tracking_code": "GHN8841209", "estimated_delivery": "2026-12-15", "total_vnd": 2450000, "items": [{"sku": "JKT-ALP-M-OLV", "product_name": "Áo khoác Alpine Pro", "size": "M", "color": "Xanh rêu", "quantity": 1}]}]}
-  [Step 2/6] MODEL -> check_inventory({"product_name": "Áo khoác Alpine Pro", "size": "L", "color": "Xanh rêu"})
-  [Step 2/6] TOOL RESULT -> {"found": true, "count": 1, "items": [{"sku": "JKT-ALP-L-OLV", "product_name": "Áo khoác Alpine Pro", "size": "L", "color": "Xanh rêu", "in_stock": true, "stock": 7, "price_vnd": 2450000, "warehouse": "TP.HCM"}]}
-  [Step 3/6] FINAL ANSWER -> dừng (completed).
-Trả lời cuối:
-Chào bạn, NovaGear Outdoor xin gửi thông tin tra cứu:
-- Đơn hàng **NG-1001** (Nguyễn Minh Quân): Đang vận chuyển (đã rời kho phân loại TP.HCM). Đơn vị vận chuyển: GHN Express (mã vận đơn: GHN8841209), dự kiến giao: 2026-12-15.
-- Sản phẩm **Áo khoác Alpine Pro** (Size L, màu Xanh rêu): còn 7 sản phẩm tại kho TP.HCM, giá 2,450,000 VND.
+============================================================================
+CASE 1/3 (Case 1 — Tra cứu PNR + Tìm chuyến thay thế + Đổi vé (Multi-step Loop + Pydantic Retry))
+Khách hỏi: Chào Vietjet, kiểm tra giúp mình mã đặt chỗ VJ8A2K (SĐT 0901234567). Mình muốn đổi vé sang chuyến bay TP.HCM đi Hà Nội ngày 2026-12-19 hạng Eco.
+============================================================================
+1) IntentClassification (JSON):
+{
+  "intent": "change_ticket",
+  "order_id": "VJ8A2K",
+  "phone": "0901234567"
+}
 
---- [2/3] Case 2 — Tra tồn kho sản phẩm ---
-Khách hỏi : Shop ơi balo TrekLite 35L màu Đen hiện còn hàng không, giá bao nhiêu?
-Intent    : {"intent":"inventory_check","order_id":null,"phone":null,"product_query":"Balo TrekLite 35L","reason":"Khách hỏi tình trạng tồn kho và giá sản phẩm."}
-Trạng thái: stop_reason=completed | steps_used=2/6
-Trace:
-  [Intent attempt 1] VALID -> {"intent":"inventory_check","order_id":null,"phone":null,"product_query":"Balo TrekLite 35L","reason":"Khách hỏi tình trạng tồn kho và giá sản phẩm."}
-  [Step 1/6] MODEL -> check_inventory({"product_name": "Balo TrekLite 35L", "size": null, "color": "Đen"})
-  [Step 1/6] TOOL RESULT -> {"found": true, "count": 1, "items": [{"sku": "BAG-TRK35-BLK", "product_name": "Balo TrekLite 35L", "size": "35L", "color": "Đen", "in_stock": true, "stock": 12, "price_vnd": 1890000, "warehouse": "TP.HCM"}]}
-  [Step 2/6] FINAL ANSWER -> dừng (completed).
-Trả lời cuối:
-Chào bạn, NovaGear Outdoor xin gửi thông tin tra cứu:
-- Sản phẩm **Balo TrekLite 35L** (Size 35L, màu Đen): còn 12 sản phẩm tại kho TP.HCM, giá 1,890,000 VND.
+2) Agent Execution Trace (stop_reason=completed, steps_used=3/6):
+  [Intent attempt 1] VALID -> {"intent":"change_ticket","order_id":"VJ8A2K","phone":"0901234567"}
+  [Step 1/6] CALL lookup_booking({"phone": "0901234567", "pnr": "VJ8A2K"}) -> {"ok": true, "count": 1, "bookings": [{"pnr": "VJ8A2K", "passenger_name": "Nguyễn Minh Quân", "phone": "0901234567", "flight_id": "VJ120", "origin": "SGN", "destination": "HAN", "date": "2026-12-18", "departure_time": "07:00", "fare_class": "Eco", "status": "confirmed", "status_vi": "Đã xác nhận (chưa làm thủ tục check-in)", "baggage_kg": 7, "total_vnd": 1450000}]}
+  [Step 1/6] CALL search_flights({"date": "2026-12-19", "destination": "Hà Nội", "fare_class": "Eco", "origin": "TP.HCM"}) -> {"ok": true, "count": 1, "flights": [{"flight_id": "VJ152", "route": "SGN (TP.HCM) -> HAN (Hà Nội)", "date": "2026-12-19", "departure_time": "08:15", "arrival_time": "10:25", "fare_class": "Eco", "price_vnd": 1650000, "seats_available": 18, "available": true}]}
+  [Step 2/6] CALL change_flight({"new_flight_id": "VJ152", "pnr": "VJ8A2K"}) -> {"ok": true, "pnr": "VJ8A2K", "previous_flight": {"flight_id": "VJ120", "date": "2026-12-18", "departure_time": "07:00"}, "updated_booking": {"pnr": "VJ8A2K", "passenger_name": "Nguyễn Minh Quân", "phone": "0901234567", "flight_id": "VJ152", "origin": "SGN", "destination": "HAN", "date": "2026-12-19", "departure_time": "08:15", "fare_class": "Eco", "status": "changed", "status_vi": "Đã đổi chuyến thành công từ VJ120 sang VJ152", "baggage_kg": 7, "total_vnd": 1650000}, "change_fee_vnd": 350000, "fare_difference_vnd": 200000, "additional_payment_vnd": 550000}
+  [Step 3/6] STOP (completed): Agent hoàn tất và trả lời khách hàng.
 
---- [3/3] Case 3 — Không tìm thấy đơn hàng (Kích hoạt Bộ phát hiện lặp s1_04 & chuyển nhân viên) ---
-Khách hỏi : Đơn hàng NG-9999 của mình sao mãi chưa thấy giao vậy? SĐT mình là 0988777666.
-Intent    : {"intent":"order_tracking","order_id":"NG-9999","phone":"0988777666","product_query":null,"reason":"Khách hỏi trạng thái đơn hàng."}
-Trạng thái: stop_reason=loop_detected | steps_used=3/6
-Trace:
-  [Intent attempt 1] VALID -> {"intent":"order_tracking","order_id":"NG-9999","phone":"0988777666","product_query":null,"reason":"Khách hỏi trạng thái đơn hàng."}
-  [Step 1/6] MODEL -> lookup_order({"order_id": "NG-9999", "phone": "0988777666"})
-  [Step 1/6] TOOL RESULT -> {"found": false, "query": {"order_id": "NG-9999", "phone": "0988777666"}, "error": "order_not_found", "hint": "Không tìm thấy đơn hàng khớp mã đơn hoặc SĐT trong hệ thống. Không cần gọi lại cùng tham số; hãy báo khách kiểm tra lại mã đơn hoặc chuyển nhân viên hỗ trợ."}
-  [Step 2/6] MODEL -> lookup_order({"order_id": "NG-9999", "phone": "0988777666"})
-  [Step 2/6] TOOL RESULT -> {"found": false, "query": {"order_id": "NG-9999", "phone": "0988777666"}, "error": "order_not_found", "hint": "Không tìm thấy đơn hàng khớp mã đơn hoặc SĐT trong hệ thống. Không cần gọi lại cùng tham số; hãy báo khách kiểm tra lại mã đơn hoặc chuyển nhân viên hỗ trợ."}
-  [Step 3/6] MODEL -> lookup_order({"order_id": "NG-9999", "phone": "0988777666"})
-  [Step 3/6] STOP (loop_detected) -> Phát hiện lặp hành động: lookup_order({"order_id": "NG-9999", "phone": "0988777666"}) đã bị gọi 3 lần (ngưỡng dừng: 3).
-Trả lời cuối:
-Xin lỗi bạn, hệ thống đã thử tra cứu nhưng không tìm thấy thông tin phù hợp và đã dừng sớm để tránh lặp vô hạn. Yêu cầu của bạn đang được chuyển cho nhân viên hỗ trợ NovaGear Outdoor kiểm tra trực tiếp.
+3) Final Answer:
+Đã đổi vé thành công cho anh/chị Nguyễn Minh Quân ạ! 🎉
+
+**Thông tin vé mới (PNR: VJ8A2K):**
+- **Chuyến bay:** VJ152 – TP.HCM (SGN) → Hà Nội (HAN)
+- **Ngày bay:** 19/12/2026
+- **Giờ khởi hành:** 08:15 → Đến 10:25
+- **Hạng vé:** Eco (hành lý 7kg)
+- **Trạng thái:** Đã đổi chuyến thành công (từ VJ120 ngày 18/12 sang VJ152 ngày 19/12)
+
+**Phí phát sinh:**
+- Phí đổi vé: 350.000đ
+- Chênh lệch giá vé: 200.000đ
+- **Tổng cần thanh toán thêm: 550.000đ**
+
+Anh/chị vui lòng hoàn tất thanh toán phần chênh lệch 550.000đ để xác nhận đổi vé. Nếu cần hỗ trợ thêm, xin liên hệ tổng đài Vietjet Air **1900 1886**. Chúc anh/chị một chuyến bay an toàn! ✈️
+
+============================================================================
+CASE 2/3 (Case 2 — Tìm chuyến bay + Đặt vé mới (search_flights -> book_flight))
+Khách hỏi: Mình muốn tìm chuyến bay TP.HCM đi Đà Nẵng ngày 2026-12-19 hạng Eco và đặt vé luôn cho hành khách Phạm Gia Huy, SĐT 0909112233.
+============================================================================
+1) IntentClassification (JSON):
+{
+  "intent": "book_ticket",
+  "order_id": null,
+  "phone": "0909112233"
+}
+
+2) Agent Execution Trace (stop_reason=completed, steps_used=3/6):
+  [Intent attempt 1] VALID -> {"intent":"book_ticket","order_id":null,"phone":"0909112233"}
+  [Step 1/6] CALL search_flights({"date": "2026-12-19", "destination": "Đà Nẵng", "fare_class": "Eco", "origin": "TP.HCM"}) -> {"ok": true, "count": 1, "flights": [{"flight_id": "VJ624", "route": "SGN (TP.HCM) -> DAD (Đà Nẵng)", "date": "2026-12-19", "departure_time": "09:30", "arrival_time": "10:50", "fare_class": "Eco", "price_vnd": 1190000, "seats_available": 12, "available": true}]}
+  [Step 2/6] CALL book_flight({"fare_class": "Eco", "flight_id": "VJ624", "passenger_name": "Phạm Gia Huy", "phone": "0909112233"}) -> {"ok": true, "booking": {"pnr": "VJ101X", "passenger_name": "Phạm Gia Huy", "phone": "0909112233", "flight_id": "VJ624", "origin": "SGN", "destination": "DAD", "date": "2026-12-19", "departure_time": "09:30", "fare_class": "Eco", "status": "confirmed", "status_vi": "Đã đặt chỗ và xác nhận thành công", "baggage_kg": 7, "total_vnd": 1190000}, "seats_remaining": 11}
+  [Step 3/6] STOP (completed): Agent hoàn tất và trả lời khách hàng.
+
+3) Final Answer:
+Đã đặt vé thành công cho anh/chị! 🎉
+
+**Thông tin vé:**
+- **Mã đặt chỗ (PNR):** VJ101X
+- **Hành khách:** Phạm Gia Huy
+- **SĐT:** 0909112233
+- **Chuyến bay:** VJ624 – TP.HCM (SGN) → Đà Nẵng (DAD)
+- **Ngày bay:** 19/12/2026, khởi hành 09:30
+- **Hạng vé:** Eco (hành lý ký 7kg)
+- **Tổng tiền:** 1.190.000 VNĐ
+- **Trạng thái:** Đã xác nhận ✓
+
+Anh/chị vui lòng lưu lại mã PNR **VJ101X** để làm thủ tục check-in. Nếu cần hỗ trợ thêm, xin liên hệ tổng đài Vietjet Air **1900 1886**. Chúc anh/chị có chuyến bay an toàn! ✈️
+
+============================================================================
+CASE 3/3 (Case 3 — Mã đặt chỗ PNR không tồn tại (Kiểm chứng xử lý lỗi / Bộ phát hiện lặp s1_04))
+Khách hỏi: Kiểm tra giúp mình mã đặt chỗ VJ9999 sao chưa nhận được email vé điện tử? SĐT 0988777666.
+============================================================================
+1) IntentClassification (JSON):
+{
+  "intent": "booking_lookup",
+  "order_id": "VJ9999",
+  "phone": "0988777666"
+}
+
+2) Agent Execution Trace (stop_reason=completed, steps_used=2/6):
+  [Intent attempt 1] VALID -> {"intent":"booking_lookup","order_id":"VJ9999","phone":"0988777666"}
+  [Step 1/6] CALL lookup_booking({"phone": "0988777666", "pnr": "VJ9999"}) -> {"ok": false, "query": {"pnr": "VJ9999", "phone": "0988777666"}, "error": "Không tìm thấy đặt chỗ khớp PNR 'VJ9999' / SĐT '0988777666'.", "hint": "Mã đặt chỗ không tồn tại trong hệ thống. Không gọi lặp lại cùng tham số; hãy báo khách kiểm tra lại mã PNR (6 ký tự, vd: VJ8A2K) hoặc đề nghị chuyển tổng đài viên 1900 1886."}
+  [Step 2/6] STOP (completed): Agent hoàn tất và trả lời khách hàng.
+
+3) Final Answer:
+Chào bạn,
+
+Mình đã tra cứu nhưng **không tìm thấy mã đặt chỗ VJ9999** trong hệ thống Vietjet Air (kết hợp với SĐT 0988777666).
+
+Bạn vui lòng kiểm tra lại:
+- Mã PNR có đúng 6 ký tự không? (ví dụ: VJ8A2K)
+- Số điện thoại đăng ký đặt vé có đúng 0988777666 không?
+
+Nếu bạn đã kiểm tra lại mà vẫn không khớp, mình xin phép **chuyển bạn đến tổng đài viên Vietjet Air (1900 1886)** để được hỗ trợ chi tiết hơn về việc chưa nhận được email vé điện tử nhé.
+
+Bạn có muốn mình hỗ trợ thêm gì khác không?
